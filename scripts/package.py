@@ -40,6 +40,7 @@ require(png[:8] == b"\x89PNG\r\n\x1a\n" and png[12:16] == b"IHDR", "icon.png mus
 require(struct.unpack(">II", png[16:24]) == (256, 256), "icon.png must be 256 × 256")
 
 files = {name: (META / name).read_bytes() for name in ["manifest.json", "README.md", "CHANGELOG.md", "icon.png"]}
+files["LICENSE"] = (ROOT / "LICENSE").read_bytes()
 files["BepInEx/plugins/ArtificerHoverKeybind/ArtificerHoverKeybind.dll"] = dll.read_bytes()
 destination = ROOT / "dist" / f"ArtificerHoverKeybind-{version}.zip"
 destination.parent.mkdir(exist_ok=True)

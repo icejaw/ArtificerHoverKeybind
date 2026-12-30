@@ -1,7 +1,7 @@
 {
   "name": "ArtificerHoverKeybind",
   "version_number": "0.1.0",
-  "website_url": "",
+  "website_url": "https://github.com/icejaw/ArtificerHoverKeybind",
   "description": "Give Artificer a separate configurable hover key. Preserve Hopoo Feather jumps, with hold/toggle behavior matching your game setting. Configure through Risk of Options.",
   "dependencies": [
     "bbepis-BepInExPack-5.4.2122",
