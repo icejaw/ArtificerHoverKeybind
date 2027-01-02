@@ -11,9 +11,14 @@ labels, and delegate emission. It also checks that the release DLL has no
 Feather grant code or dependency on the helper. These checks do not execute
 Unity, install a live runtime detour, or exercise networking.
 
-Local verification on 2026-10-09 passed all 140 checks against the updated
-RoR2.dll and the plugin DLL installed in Artificer Hover Test. A final
-build/test/package run is required after any source change.
+The split 0.1.0 build passed 139 checks with the hover DLL extracted from the ZIP
+and 158 with both plugins against Steam build 27247517. The regression check
+rejected the previous combined DLL. The current ZIP has SHA-256
+`ef76b5143f1a46fcd5b29c79c2dfcc40aa18095c74c4758881eed3eb45059701`.
+The packaged hover DLL matches the one installed in Artificer Hover Test.
+An isolated .NET smoke test loaded each plugin separately using the BepInEx build
+reference and exercised hold and toggle logic from the packaged DLL. A launch in
+Unity is still pending. Repeat the build, checks and packaging after source changes.
 
 ## Clean profile
 
@@ -33,15 +38,21 @@ Use Artificer Hover Test with the optional helper for the Feather-count checks.
 ## Hopoo Feather Test Helper
 
 The optional helper is a separate BepInEx plugin
-(`com.icejaw.hopoofeathertesthelper`). Build it separately and copy its DLL into
-the Artificer Hover Test profile's `BepInEx/plugins` directory.
+(`com.icejaw.hopoofeathertesthelper`). The Artificer Hover Test profile lists
+`icejaw-HopooFeatherTestHelper` as a separate enabled mod. To rebuild it, run
+these commands after restoring the verification harness.
 
 ```sh
 dotnet restore tests/HopooFeatherTestHelper --locked-mode
 dotnet build tests/HopooFeatherTestHelper -c Release --no-restore
+dotnet run --project tests/ArtificerHoverKeybind.Tests --no-restore -- \
+  "/path/to/Risk of Rain 2/Risk of Rain 2_Data/Managed/RoR2.dll" \
+  src/ArtificerHoverKeybind/bin/Release/netstandard2.1/ArtificerHoverKeybind.dll \
+  tests/HopooFeatherTestHelper/bin/Release/netstandard2.1/HopooFeatherTestHelper.dll
 ```
 
-Use `tests/HopooFeatherTestHelper/bin/Release/netstandard2.1/HopooFeatherTestHelper.dll`.
+With the game closed, copy the helper DLL to the profile's
+`BepInEx/plugins/icejaw-HopooFeatherTestHelper/` folder.
 The helper grants one Hopoo Feather per **P** press to the eligible local
 character in an active run, in single-player or as host. It requires a living
 character with local authority and keyboard/mouse control, a focused and
@@ -49,9 +60,10 @@ unpaused game, and menus and chat closed. Holding P does not repeat.
 The helper works with hover disabled. Test zero Feathers first, then press P
 once for one and twice more for three.
 
-For a helper-free launch in this profile, close the game and move the helper DLL
-outside the profile's `BepInEx/plugins` tree. The release ZIP contains only the
-hover plugin and its package metadata, and requires no helper installation.
+For a helper-free launch in this profile, close the game and disable
+`HopooFeatherTestHelper` in r2modman. Confirm V works and P grants no item.
+Re-enable the helper and restart to test the grant. The release ZIP contains
+only the hover plugin and its package metadata.
 
 ## Reported playtest — 2026-10-08
 
@@ -76,8 +88,8 @@ The installed DLL matches that package byte-for-byte; DLL SHA-256:
 
 Profile: **Artificer Hover Test**, with the three direct dependencies listed above
 plus BepInEx_GUI 3.0.3, FixPluginTypesSerialization 1.0.4, RoR2BepInExPack 1.43.0,
-SeekersPatcher 1.4.1, and MiscFixes 1.5.9, all enabled. The temporary P helper is
-included in this build. The log reports Unity 2021.3.33f1; the exact game release
+SeekersPatcher 1.4.1, and MiscFixes 1.5.9, all enabled. That earlier build had
+the P shortcut embedded. The log reports Unity 2021.3.33f1; the exact game release
 and Proton version have not yet been recorded.
 
 ## Game update compatibility check — 2026-10-09

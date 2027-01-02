@@ -1,12 +1,11 @@
 # Artificer Hover Keybind
 
+> **In testing · 0.1.0** — This pre-release may contain bugs. Use a separate profile and [report issues on GitHub](https://github.com/icejaw/ArtificerHoverKeybind/issues) with your mod list and steps to reproduce.
+
 Give Artificer's ENV Suit its own key, so you can hover without spending a Hopoo
 Feather jump. Normal jumping stays on your existing jump binding.
 
-**Version 0.1.0 is a test build.** It builds successfully and its input logic and
-patch layout have automated checks against a local game installation. In-game
-and multiplayer acceptance testing is still pending; this is not yet a verified
-public release.
+Toggle hover has been tested in game. Hold mode and multiplayer checks are still in progress.
 
 ## Controls
 
@@ -28,17 +27,15 @@ Settings persist in `BepInEx/config/com.icejaw.artificerhoverkeybind.cfg`.
 
 ## Installation
 
-Use a clean mod-manager profile with **BepInExPack**, **HookGenPatcher**, and
-**Risk of Options**. Import the local ZIP, or put `ArtificerHoverKeybind.dll` in
-`BepInEx/plugins/ArtificerHoverKeybind/`. Launch the game modded.
+Install **ArtificerHoverKeybind** with r2modman or Thunderstore Mod Manager, accept the dependencies and launch the game modded.
 
-Do not install alongside the older **ArtificerHoverBind** prototype; it uses the
+Do not install alongside the older **ArtificerHoverBind** prototype. It uses the
 same plugin GUID. Mods that replace hover input, including **ENV Toggle**, are
 unsupported combinations. Artificer overhaul compatibility has not been verified.
 
 The implementation uses the game's existing hover states, effects, and jump
 processing. It is intended to operate locally without requiring other players to
-install it; host/client compatibility remains an explicit testing requirement.
+install it. Host/client compatibility remains an explicit testing requirement.
 
 If the game method changes, the mod logs a compatibility error and leaves custom
 hover disabled. Check `BepInEx/LogOutput.log` if V does not work.

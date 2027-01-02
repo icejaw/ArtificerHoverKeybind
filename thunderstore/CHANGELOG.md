@@ -6,7 +6,6 @@
   Validate its explicit Mage receiver, handle runtime branch labels, and use
   game field references from the method body. Added regression checks using the
   installed game's method through MonoMod's wrapper and manipulator path.
-- Moved the temporary Feather grant into a separate playtest helper.
 - Added an independent Artificer hover shortcut, defaulting to V.
 - Added live keybinding and enable/disable controls through Risk of Options.
 - Follow the player's vanilla hold/toggle preference without a hold delay.

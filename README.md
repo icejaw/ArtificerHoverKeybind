@@ -1,5 +1,7 @@
 # Artificer Hover Keybind
 
+> **In testing · 0.1.0** — This pre-release may contain bugs. Use a separate profile and [report issues on GitHub](https://github.com/icejaw/ArtificerHoverKeybind/issues) with your mod list and steps to reproduce.
+
 An independent keyboard/mouse shortcut for Artificer's ENV Suit, allowing hover
 without spending Hopoo Feather jumps. **V** is the default; **Risk of Options**
 exposes the binding and an enable switch. The existing game setting determines

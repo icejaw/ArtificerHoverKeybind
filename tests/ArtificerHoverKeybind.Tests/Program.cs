@@ -86,7 +86,7 @@ mode.Sample(false, false, true, false);
 mode.Sample(true, false, true, false);
 Check(mode.Consume(false), "Hold works after mode change and rearm");
 
-if (args.Length is < 1 or > 2 || !File.Exists(args[0]))
+if (args.Length is < 1 or > 3 || !File.Exists(args[0]))
     throw new ArgumentException("Pass the installed game's RoR2.dll path to verify the IL patch (not the stripped NuGet DLL).");
 
 const string mageName = "EntityStates.Mage.MageCharacterMain";
@@ -233,25 +233,54 @@ foreach (var corruption in new[] { "input anchor", "duplicate gate", "base call"
 
 // Publicized reference assemblies can compile calls to private/protected game APIs
 // that fail at runtime. Check every direct game member reference against the real DLL.
-var pluginPath = args.Length == 2 ? args[1] : "src/ArtificerHoverKeybind/bin/Release/netstandard2.1/ArtificerHoverKeybind.dll";
+var pluginPath = args.Length >= 2 ? args[1] : "src/ArtificerHoverKeybind/bin/Release/netstandard2.1/ArtificerHoverKeybind.dll";
+const string helperGuid = "com.icejaw.hopoofeathertesthelper";
 using (var resolver = new DefaultAssemblyResolver())
 {
-    resolver.AddSearchDirectory(Path.GetDirectoryName(Path.GetFullPath(args[0])));
+    resolver.AddSearchDirectory(gameDirectory);
     using var plugin = AssemblyDefinition.ReadAssembly(pluginPath, new ReaderParameters { AssemblyResolver = resolver });
     Check(!plugin.MainModule.AssemblyReferences.Any(reference => reference.Name == "HopooFeatherTestHelper") &&
         !plugin.MainModule.Types.Any(type => type.Name == "TemporaryFeatherShortcut") &&
         !plugin.MainModule.Types.SelectMany(type => type.CustomAttributes)
             .Any(attribute => attribute.AttributeType.FullName == "BepInEx.BepInDependency" &&
-                attribute.ConstructorArguments.Any(argument => argument.Value is string guid &&
-                    guid == "com.icejaw.hopoofeathertesthelper")),
+                attribute.ConstructorArguments[0].Value as string == helperGuid),
         "Release has no embedded or required Feather helper");
+    Check(!ReadsFeatherKey(plugin), "Release has no hard-coded P shortcut");
     var members = plugin.MainModule.GetMemberReferences().Where(m => m.DeclaringType.Scope.Name == "RoR2").ToArray();
     Check(!members.Any(member =>
         (member.DeclaringType.FullName == "RoR2.Inventory" && member.Name.StartsWith("GiveItem", StringComparison.Ordinal)) ||
         (member.DeclaringType.FullName == "RoR2.RoR2Content/Items" && member.Name == "Feather")),
         "Release has no Feather grant code");
-    Check(members.Length > 0, "Built plugin has game API references to verify");
-    foreach (var member in members)
+    CheckGameApi(plugin);
+
+    if (args.Length == 3)
+    {
+        using var helper = AssemblyDefinition.ReadAssembly(args[2], new ReaderParameters { AssemblyResolver = resolver });
+        var entry = helper.MainModule.Types.Single(type => type.BaseType?.FullName == "BepInEx.BaseUnityPlugin");
+        Check(entry.CustomAttributes.Any(attribute => attribute.AttributeType.FullName == "BepInEx.BepInPlugin" &&
+            attribute.ConstructorArguments[0].Value as string == helperGuid), "Helper has its own BepInEx plugin ID");
+        Check(!helper.MainModule.AssemblyReferences.Any(reference => reference.Name == plugin.Name.Name) &&
+            !entry.CustomAttributes.Any(attribute => attribute.AttributeType.FullName == "BepInEx.BepInDependency"),
+            "Helper loads independently of the hover plugin");
+        Check(ReadsFeatherKey(helper), "Helper listens for a P press");
+        CheckGameApi(helper);
+    }
+}
+
+bool ReadsFeatherKey(AssemblyDefinition assembly)
+{
+    const int keyCodeP = 112; // UnityEngine.KeyCode.P
+    return assembly.MainModule.GetTypes().SelectMany(type => type.Methods).Where(method => method.HasBody)
+        .SelectMany(method => method.Body.Instructions).Any(instruction =>
+            instruction.Operand is MethodReference call && call.DeclaringType.FullName == "UnityEngine.Input" &&
+            call.Name == "GetKeyDown" && instruction.Previous?.MatchLdcI4(keyCodeP) == true);
+}
+
+void CheckGameApi(AssemblyDefinition assembly)
+{
+    var gameMembers = assembly.MainModule.GetMemberReferences().Where(m => m.DeclaringType.Scope.Name == "RoR2").ToArray();
+    Check(gameMembers.Length > 0, assembly.Name.Name + " has game API references to verify");
+    foreach (var member in gameMembers)
     {
         Check(member switch
         {
